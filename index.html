@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luxury Verification</title>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <style>
+        :root {
+            --gold: #d4af37;
+            --deep-rose: #ad1457;
+            --glass: rgba(255, 255, 255, 0.12);
+        }
+
+        body {
+            background: linear-gradient(-45deg, #ffdde1, #ee9ca7, #ffafbd, #ffc3a0);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            position: relative;
+            perspective: 1000px; /* Required for 3D effect */
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* --- PARALLAX GOLD CORNERS --- */
+        .corner-ornament {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            z-index: 5;
+            pointer-events: none;
+            filter: drop-shadow(0 0 8px rgba(212, 175, 55, 0.4));
+            transition: transform 0.1s ease-out; /* Smooth movement */
+        }
+        .top-left { top: 25px; left: 25px; border-top: 4px solid var(--gold); border-left: 4px solid var(--gold); border-radius: 20px 0 0 0; }
+        .bottom-right { bottom: 25px; right: 25px; border-bottom: 4px solid var(--gold); border-right: 4px solid var(--gold); border-radius: 0 0 20px 0; }
+        
+        .top-left::after, .bottom-right::after {
+            content: "✧";
+            position: absolute;
+            color: var(--gold);
+            font-size: 30px;
+        }
+        .top-left::after { bottom: -15px; right: -15px; }
+        .bottom-right::after { top: -15px; left: -15px; }
+
+        /* --- CENTER CARD (With Parallax Tilt) --- */
+        .glass-card {
+            background: var(--glass);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: 40px;
+            padding: 50px 30px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.1);
+            z-index: 10;
+            width: 85%;
+            max-width: 400px;
+            text-align: center;
+            transition: transform 0.1s ease-out;
+        }
+
+        h2 { color: white; letter-spacing: 5px; font-weight: 300; text-transform: uppercase; font-size: 1rem; margin-bottom: 30px; }
+
+        input {
+            padding: 18px;
+            font-size: 1.1rem;
+            border: 2px solid transparent;
+            border-radius: 15px;
+            outline: none;
+            width: 80%;
+            background: rgba(255, 255, 255, 0.95);
+            color: var(--deep-rose);
+            text-align: center;
+            letter-spacing: 3px;
+            transition: 0.3s;
+            animation: pulseGlow 3s infinite;
+        }
+
+        @keyframes pulseGlow {
+            0% { box-shadow: 0 0 5px rgba(212, 175, 55, 0.2); }
+            50% { box-shadow: 0 0 20px rgba(212, 175, 55, 0.5); }
+            100% { box-shadow: 0 0 5px rgba(212, 175, 55, 0.2); }
+        }
+
+        #status, #hint {
+            margin-top: 25px;
+            font-size: 0.9rem;
+            padding: 15px;
+            border-radius: 15px;
+            line-height: 1.6;
+        }
+
+        #status { color: #fff; background: rgba(173, 20, 87, 0.6); display: none; }
+        #hint { color: #ad1457; font-style: italic; opacity: 0; transition: 0.5s; }
+
+        /* --- PARTICLES --- */
+        .particle {
+            position: absolute;
+            z-index: 1;
+            pointer-events: none;
+            bottom: -50px;
+            animation: floatUp 10s linear forwards;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.7; }
+            90% { opacity: 0.7; }
+            100% { transform: translateY(-115vh) rotate(360deg); opacity: 0; }
+        }
+
+        @media (max-width: 600px) {
+            .corner-ornament { width: 50px; height: 50px; }
+            .top-left { top: 10px; left: 10px; }
+            .bottom-right { bottom: 10px; right: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="corner-ornament top-left" id="tl"></div>
+    <div class="corner-ornament bottom-right" id="br"></div>
+
+    <div class="glass-card" id="mainCard">
+        <h2>Private Access</h2>
+        <input type="text" id="magicInput" placeholder="ENTER CODE" autofocus>
+        <div id="hint">Hint: It's your last name + your month and birth date</div>
+        <div id="status"></div>
+    </div>
+
+    <script>
+        // 1. Particle System
+        function createParticle() {
+            const syms = ['🌸', '✨', '🤍', '🦋', '🌷'];
+            const p = document.createElement('div');
+            p.className = 'particle';
+            p.innerText = syms[Math.floor(Math.random() * syms.length)];
+            p.style.left = Math.random() * 100 + 'vw';
+            p.style.fontSize = (Math.random() * 20 + 15) + 'px';
+            document.body.appendChild(p);
+            setTimeout(() => { p.remove(); }, 10000);
+        }
+        setInterval(createParticle, 400);
+
+        // 2. Parallax Effect Logic
+        document.addEventListener('mousemove', (e) => {
+            const moveX = (e.clientX - window.innerWidth / 2) * 0.02;
+            const moveY = (e.clientY - window.innerHeight / 2) * 0.02;
+
+            // Card moves with mouse
+            document.getElementById('mainCard').style.transform = `translate(${moveX}px, ${moveY}px)`;
+            
+            // Corners move slightly in opposite direction for depth
+            document.getElementById('tl').style.transform = `translate(${-moveX * 1.5}px, ${-moveY * 1.5}px)`;
+            document.getElementById('br').style.transform = `translate(${-moveX * 1.5}px, ${-moveY * 1.5}px)`;
+        });
+
+        // 3. Logic & Typewriter
+        const inputField = document.getElementById('magicInput');
+        const statusDiv = document.getElementById('status');
+        const hintDiv = document.getElementById('hint');
+        let hasTriggered = false;
+
+        function typeWriter(text, i) {
+            if (i < text.length) {
+                statusDiv.innerHTML = text.substring(0, i + 1);
+                setTimeout(() => typeWriter(text, i + 1), 35);
+            }
+        }
+
+        inputField.addEventListener('input', (e) => {
+            const val = e.target.value.toUpperCase();
+            
+            if (val.length > 2 && val !== "ARPON1127") {
+                hintDiv.style.opacity = "1";
+            } else {
+                hintDiv.style.opacity = "0";
+            }
+
+            if (val === "ARPON1127" && !hasTriggered) {
+                hasTriggered = true;
+                hintDiv.style.display = 'none';
+                statusDiv.style.display = 'block';
+                
+                const now = new Date();
+                const unlockDate = new Date('2026-01-01T00:00:00');
+                let msg = (now < unlockDate) 
+                    ? "🌸 You are indeed Hannah! Sadly, it's not January 1st yet. Please come back on January 1st; an email has been sent to you if the verification has gone through the system."
+                    : "✨ Happy New Year! Sending your gift email now...";
+
+                typeWriter(msg, 0);
+            }
+        });
+    </script>
+</body>
+</html>
